@@ -25,8 +25,8 @@ mkdir -p "$top"/{downloads,source,seeds}
 cd "$top"
 
 fetch() {
-	local name=$1
-	test -f downloads/"$name" || curl -fLsS --retry 3 "$copr/$name" -o downloads/"$name"
+	local name=$1 path=${2:-$1}
+	test -f downloads/"$name" || curl -fLsS --retry 3 "$copr/$path" -o downloads/"$name"
 }
 
 unpack() {
@@ -35,7 +35,7 @@ unpack() {
 	rpm2cpio downloads/"$name" | (cd "$directory" && cpio -idm --no-absolute-filenames --quiet)
 }
 
-fetch "$source_rpm"
+fetch "$source_rpm" "11255075-cygwin-gcc/$source_rpm"
 printf '%s  %s\n' b2d86eaf5f5ca5612106f6d8c8ffee215026971e215eeffae4f894c1b898c0eb downloads/"$source_rpm" | sha256sum -c -
 if test ! -f source/gcc.001f9af67f1adad05abcf9b3e83ecee163fa0f13.tar.gz; then
 	rpm2cpio downloads/"$source_rpm" | (cd source && cpio -idm --no-absolute-filenames --quiet)
@@ -43,9 +43,10 @@ fi
 printf '%s  %s\n' 6e22e59fa854ae53e70258659b5fe0362b15a54b74d126ec9295105964856967 source/gcc.*.tar.gz | sha256sum -c -
 binutils_rpm=$cygwin-binutils-2.47.50-0.20260921.1469a04f.fc44.x86_64.rpm
 bootstrap_rpm=$cygwin-bootstrap-headers-1.0.0-1.fc44.noarch.rpm
-for suffix in binutils:$binutils_rpm headers:$cygwin-w32api-headers-14.0.0-2.fc44.noarch.rpm runtime:$cygwin-w32api-runtime-14.0.0-2.fc44.noarch.rpm bootstrap:$bootstrap_rpm; do
-	fetch "${suffix#*:}"
-	test -d seeds/"${suffix%%:*}" || unpack "${suffix#*:}" seeds/"${suffix%%:*}"
+for suffix in binutils:11046324-cygwin-binutils/$binutils_rpm headers:10992062-cygwin-w32api-headers/$cygwin-w32api-headers-14.0.0-2.fc44.noarch.rpm runtime:10992485-cygwin-w32api-runtime/$cygwin-w32api-runtime-14.0.0-2.fc44.noarch.rpm bootstrap:10992074-cygwin-bootstrap-headers/$bootstrap_rpm; do
+	path=${suffix#*:}
+	fetch "${path##*/}" "$path"
+	test -d seeds/"${suffix%%:*}" || unpack "${path##*/}" seeds/"${suffix%%:*}"
 done
 
 mkdir -p sysroot/usr
