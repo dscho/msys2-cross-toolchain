@@ -4,7 +4,7 @@ RUN dnf -y install --setopt=install_weak_deps=False \
 	patch python3 rpm-build texinfo xz-devel zlib-devel && dnf clean all
 COPY build.sh /usr/local/bin/build-msys-cross-compiler
 ARG ARCH
-RUN build-msys-cross-compiler "$ARCH"
+RUN bash build-msys-cross-compiler "$ARCH"
 
 FROM scratch
 COPY --from=build /work/rpms/ /
