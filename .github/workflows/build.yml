@@ -1,0 +1,26 @@
+name: Build MSYS cross compilers
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [x86_64, aarch64]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: docker build --build-arg ARCH=${{ matrix.arch }} --output type=local,dest=artifacts .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cross-compiler-${{ matrix.arch }}
+          path: artifacts/**/*.rpm
+          if-no-files-found: error
